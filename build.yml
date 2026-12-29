@@ -1,45 +1,22 @@
-
 name: Build APK
-
 on:
   push:
   workflow_dispatch:
-
 jobs:
   apk:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Extract project
-        run: |
-          unzip -o Daftarak.zip -d extracted
-
+      - run: unzip -o Daftarak.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
+          java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Find project and build APK
-        run: |
-          PROJECT_DIR=$(find extracted -name settings.gradle.kts -o -name settings.gradle | head -n 1 | xargs dirname)
-
-          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/app/build.gradle.kts" ]; then
-            echo "لم يتم العثور على ملفات مشروع Android بشكل صحيح"
-            find extracted -maxdepth 4 -type f | head -100
-            exit 1
-          fi
-
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          cd "$PROJECT_DIR"
-          gradle :app:assembleDebug
-
+      - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Daftarak-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
